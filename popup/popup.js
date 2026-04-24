@@ -462,6 +462,9 @@ const DEFAULT_SETTINGS = {
   transcriptDeniedEnabled: true,
   transcriptDeniedColor: '#dc2626',
   transcriptDeniedOpacity: 10,
+  transcriptFailedEnabled: true,
+  transcriptFailedColor: '#dc2626',
+  transcriptFailedOpacity: 10,
   // Misc
   proxyDefaultText: false,
   proxyDefaultTextValue: '',
@@ -4125,7 +4128,8 @@ function loadTranscriptStatusSettings(settings) {
     'inactive': { enabledKey: 'transcriptInactiveEnabled', colorKey: 'transcriptInactiveColor', opacityKey: 'transcriptInactiveOpacity' },
     'withdrawn': { enabledKey: 'transcriptWithdrawnEnabled', colorKey: 'transcriptWithdrawnColor', opacityKey: 'transcriptWithdrawnOpacity' },
     'cancelled': { enabledKey: 'transcriptCancelledEnabled', colorKey: 'transcriptCancelledColor', opacityKey: 'transcriptCancelledOpacity' },
-    'denied': { enabledKey: 'transcriptDeniedEnabled', colorKey: 'transcriptDeniedColor', opacityKey: 'transcriptDeniedOpacity' }
+    'denied': { enabledKey: 'transcriptDeniedEnabled', colorKey: 'transcriptDeniedColor', opacityKey: 'transcriptDeniedOpacity' },
+    'failed': { enabledKey: 'transcriptFailedEnabled', colorKey: 'transcriptFailedColor', opacityKey: 'transcriptFailedOpacity' }
   };
   
   Object.keys(statusMap).forEach(status => {
@@ -4188,7 +4192,8 @@ function setupTranscriptStatusSettings() {
     'inactive': { enabledKey: 'transcriptInactiveEnabled', colorKey: 'transcriptInactiveColor', opacityKey: 'transcriptInactiveOpacity' },
     'withdrawn': { enabledKey: 'transcriptWithdrawnEnabled', colorKey: 'transcriptWithdrawnColor', opacityKey: 'transcriptWithdrawnOpacity' },
     'cancelled': { enabledKey: 'transcriptCancelledEnabled', colorKey: 'transcriptCancelledColor', opacityKey: 'transcriptCancelledOpacity' },
-    'denied': { enabledKey: 'transcriptDeniedEnabled', colorKey: 'transcriptDeniedColor', opacityKey: 'transcriptDeniedOpacity' }
+    'denied': { enabledKey: 'transcriptDeniedEnabled', colorKey: 'transcriptDeniedColor', opacityKey: 'transcriptDeniedOpacity' },
+    'failed': { enabledKey: 'transcriptFailedEnabled', colorKey: 'transcriptFailedColor', opacityKey: 'transcriptFailedOpacity' }
   };
   
   Object.keys(statusMap).forEach(status => {
@@ -4720,7 +4725,10 @@ async function resetTranscriptStatusSettings() {
     transcriptCancelledOpacity: DEFAULT_SETTINGS.transcriptCancelledOpacity,
     transcriptDeniedEnabled: DEFAULT_SETTINGS.transcriptDeniedEnabled,
     transcriptDeniedColor: DEFAULT_SETTINGS.transcriptDeniedColor,
-    transcriptDeniedOpacity: DEFAULT_SETTINGS.transcriptDeniedOpacity
+    transcriptDeniedOpacity: DEFAULT_SETTINGS.transcriptDeniedOpacity,
+    transcriptFailedEnabled: DEFAULT_SETTINGS.transcriptFailedEnabled,
+    transcriptFailedColor: DEFAULT_SETTINGS.transcriptFailedColor,
+    transcriptFailedOpacity: DEFAULT_SETTINGS.transcriptFailedOpacity
   };
   
   await chrome.storage.sync.set(defaults);

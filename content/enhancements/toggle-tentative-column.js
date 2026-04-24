@@ -77,9 +77,24 @@ class ToggleTentativeColumnEnhancement {
     this.applyColumnVisibility(); // Apply the visibility
     console.log(`${this.name}: Made tentative column visible before cleanup`);
     
-    // Remove event listeners
-    if (this.buttonClickHandler && this.elements[0]) {
-      this.elements[0].removeEventListener('click', this.buttonClickHandler);
+    // Remove button by ID (in case it exists but isn't in elements array)
+    const button = document.getElementById('btnToggleColumn');
+    if (button) {
+      if (this.buttonClickHandler) {
+        button.removeEventListener('click', this.buttonClickHandler);
+      }
+      if (button.parentNode) {
+        button.parentNode.removeChild(button);
+      }
+    }
+    
+    // Remove event listeners from tracked elements
+    if (this.buttonClickHandler) {
+      this.elements.forEach(element => {
+        if (element && element.removeEventListener) {
+          element.removeEventListener('click', this.buttonClickHandler);
+        }
+      });
     }
     
     // Remove all added elements
@@ -90,9 +105,19 @@ class ToggleTentativeColumnEnhancement {
     });
     this.elements = [];
     
+    // Remove style element if it exists
+    const styleElement = document.getElementById('csod-toggle-tentative-styles');
+    if (styleElement && styleElement.parentNode) {
+      styleElement.parentNode.removeChild(styleElement);
+    }
+    
     // Disconnect all observers
     this.observers.forEach(observer => observer.disconnect());
     this.observers = [];
+    
+    // Clear references
+    this.buttonSpan = null;
+    this.buttonClickHandler = null;
     
     console.log(`${this.name}: Cleaned up successfully`);
   }
@@ -118,8 +143,39 @@ class ToggleTentativeColumnEnhancement {
    * @param {Element} actionsDiv - The actions div element
    */
   addToggleButton(actionsDiv) {
-    // Add CSS styles first
-    this.addButtonStyles();
+    // Check if button already exists
+    const existingButton = document.getElementById('btnToggleColumn');
+    if (existingButton) {
+      console.log(`${this.name}: Button already exists, reusing it`);
+      // Reuse existing button
+      const existingSpan = existingButton.querySelector('span.text');
+      if (existingSpan) {
+        this.buttonSpan = existingSpan;
+        // Update button text based on current state
+        this.buttonSpan.textContent = this.isColumnVisible ? 'Hide Tentative' : 'Show Tentative';
+      }
+      
+      // Remove old click handler if it exists and add new one
+      if (this.buttonClickHandler && existingButton) {
+        existingButton.removeEventListener('click', this.buttonClickHandler);
+      }
+      this.buttonClickHandler = () => this.toggleColumn();
+      existingButton.addEventListener('click', this.buttonClickHandler);
+      
+      // Make sure button is in elements array
+      if (!this.elements.includes(existingButton)) {
+        this.elements.push(existingButton);
+      }
+      
+      // Apply the loaded visibility state to the column
+      this.applyColumnVisibility();
+      return;
+    }
+    
+    // Add CSS styles first (only if not already added)
+    if (!document.getElementById('csod-toggle-tentative-styles')) {
+      this.addButtonStyles();
+    }
     
     // Create the button
     const button = document.createElement('a');

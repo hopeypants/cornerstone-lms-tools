@@ -135,6 +135,118 @@
   }
 
   /**
+   * Get status label for display
+   */
+  function getStatusLabel(statusType) {
+    const labels = {
+      active: 'Active',
+      queued: 'Queued',
+      processed: 'Processed',
+      cancelled: 'Cancelled',
+      inactive: 'Inactive',
+      drafts: 'Drafts'
+    };
+    return labels[statusType] || statusType;
+  }
+
+  /**
+   * Create or update the status legend
+   */
+  function updateLegend() {
+    // Only show legend when enabled
+    if (!isEnabled) {
+      removeLegend();
+      return;
+    }
+
+    // Find the first .ctl-stack element
+    const ctlStack = document.querySelector('.ctl-stack');
+    if (!ctlStack) {
+      // Try again after a short delay if element not found
+      setTimeout(updateLegend, 200);
+      return;
+    }
+
+    // Remove existing legend if it exists
+    const existingLegend = document.getElementById('cso-assignment-status-legend');
+    if (existingLegend) {
+      existingLegend.remove();
+    }
+
+    // Count enabled statuses
+    const enabledStatuses = ['active', 'queued', 'processed', 'cancelled', 'inactive', 'drafts'].filter(
+      statusType => settings[statusType] && settings[statusType].enabled
+    );
+
+    if (enabledStatuses.length === 0) {
+      return;
+    }
+
+    // Create legend container
+    const legend = document.createElement('div');
+    legend.id = 'cso-assignment-status-legend';
+    legend.style.cssText = `
+      display: flex;
+      align-items: stretch;
+      gap: 0;
+      margin-bottom: 12px;
+      border: 1px solid #e5e5e5;
+      border-radius: 4px;
+      overflow: hidden;
+      font-size: 13px;
+    `;
+
+    // Add legend items for each enabled status
+    const statusOrder = ['active', 'queued', 'processed', 'cancelled', 'inactive', 'drafts'];
+    statusOrder.forEach(statusType => {
+      if (settings[statusType] && settings[statusType].enabled) {
+        const { color, opacity } = settings[statusType];
+        const rgba = hexToRgba(color, opacity);
+
+        const colorRect = document.createElement('div');
+        colorRect.style.cssText = `
+          flex: 1;
+          min-height: 32px;
+          background-color: ${rgba};
+          border-right: 1px solid #e5e5e5;
+          display: flex;
+          align-items: center;
+          justify-content: center;
+          padding: 6px 8px;
+          font-weight: 500;
+          color: #000000;
+          text-align: center;
+        `;
+
+        const label = document.createElement('span');
+        label.textContent = getStatusLabel(statusType);
+
+        colorRect.appendChild(label);
+        legend.appendChild(colorRect);
+      }
+    });
+
+    // Remove border from last item
+    const lastItem = legend.lastElementChild;
+    if (lastItem) {
+      lastItem.style.borderRight = 'none';
+    }
+
+    // Insert legend before first .ctl-stack
+    ctlStack.parentNode.insertBefore(legend, ctlStack);
+  }
+
+  /**
+   * Remove the status legend
+   */
+  function removeLegend() {
+    const existingLegend = document.getElementById('cso-assignment-status-legend');
+    if (existingLegend) {
+      existingLegend.remove();
+    }
+  }
+
+  /**
    * Initialize the enhancement
    */
   function init() {
@@ -195,6 +307,7 @@
         // Wait a bit for DOM to be ready, then process
         setTimeout(() => {
           processSpans();
+          updateLegend();
         }, 100);
         
         // Also process new content when it's added dynamically
@@ -205,6 +318,11 @@
           }
           
           processSpans();
+          // Update legend if .ctl-stack appears
+          const ctlStack = document.querySelector('.ctl-stack');
+          if (ctlStack && !document.getElementById('cso-assignment-status-legend')) {
+            updateLegend();
+          }
         });
         observer.observe(document.body, {
           childList: true,
@@ -212,6 +330,7 @@
         });
       } else {
         removeHighlighting();
+        removeLegend();
       }
     });
   }

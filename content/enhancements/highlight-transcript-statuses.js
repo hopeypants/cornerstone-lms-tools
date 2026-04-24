@@ -16,7 +16,8 @@
     inactive: { enabled: true, color: '#888888', opacity: 10 },
     withdrawn: { enabled: true, color: '#6b7280', opacity: 10 },
     cancelled: { enabled: true, color: '#000000', opacity: 10 },
-    denied: { enabled: true, color: '#dc2626', opacity: 10 }
+    denied: { enabled: true, color: '#dc2626', opacity: 10 },
+    failed: { enabled: true, color: '#dc2626', opacity: 10 }
   };
 
   /**
@@ -69,6 +70,8 @@
         return trimmedText === 'Cancelled' || trimmedText === 'Canceled';
       case 'denied':
         return trimmedText === 'Denied';
+      case 'failed':
+        return trimmedText === 'Failed';
       default:
         return false;
     }
@@ -112,7 +115,7 @@
       }
 
       // Check each status type in the specified order
-      for (const statusType of ['registered', 'inProgress', 'completed', 'pastDue', 'pending', 'inactive', 'withdrawn', 'cancelled', 'denied']) {
+      for (const statusType of ['registered', 'inProgress', 'completed', 'pastDue', 'pending', 'inactive', 'withdrawn', 'cancelled', 'denied', 'failed']) {
         if (matchesStatus(span, statusType)) {
           if (li) {
             highlightListItem(li, statusType);
@@ -210,7 +213,10 @@
       'transcriptCancelledOpacity',
       'transcriptDeniedEnabled',
       'transcriptDeniedColor',
-      'transcriptDeniedOpacity'
+      'transcriptDeniedOpacity',
+      'transcriptFailedEnabled',
+      'transcriptFailedColor',
+      'transcriptFailedOpacity'
     ]);
 
     isEnabled = storedSettings.highlightTranscriptStatuses || false;
@@ -225,7 +231,8 @@
       inactive: { enabledKey: 'transcriptInactiveEnabled', colorKey: 'transcriptInactiveColor', opacityKey: 'transcriptInactiveOpacity' },
       withdrawn: { enabledKey: 'transcriptWithdrawnEnabled', colorKey: 'transcriptWithdrawnColor', opacityKey: 'transcriptWithdrawnOpacity' },
       cancelled: { enabledKey: 'transcriptCancelledEnabled', colorKey: 'transcriptCancelledColor', opacityKey: 'transcriptCancelledOpacity' },
-      denied: { enabledKey: 'transcriptDeniedEnabled', colorKey: 'transcriptDeniedColor', opacityKey: 'transcriptDeniedOpacity' }
+      denied: { enabledKey: 'transcriptDeniedEnabled', colorKey: 'transcriptDeniedColor', opacityKey: 'transcriptDeniedOpacity' },
+      failed: { enabledKey: 'transcriptFailedEnabled', colorKey: 'transcriptFailedColor', opacityKey: 'transcriptFailedOpacity' }
     };
 
     Object.keys(statusConfig).forEach(statusType => {
@@ -301,7 +308,8 @@
         'transcriptInactiveEnabled', 'transcriptInactiveColor', 'transcriptInactiveOpacity',
         'transcriptWithdrawnEnabled', 'transcriptWithdrawnColor', 'transcriptWithdrawnOpacity',
         'transcriptCancelledEnabled', 'transcriptCancelledColor', 'transcriptCancelledOpacity',
-        'transcriptDeniedEnabled', 'transcriptDeniedColor', 'transcriptDeniedOpacity'
+        'transcriptDeniedEnabled', 'transcriptDeniedColor', 'transcriptDeniedOpacity',
+        'transcriptFailedEnabled', 'transcriptFailedColor', 'transcriptFailedOpacity'
       ];
 
       for (const key of transcriptKeys) {
