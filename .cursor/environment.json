@@ -1,0 +1,4 @@
+{
+  "name": "Cornerstone LMS Admin Tools",
+  "install": "npm install"
+}
